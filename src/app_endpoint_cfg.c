@@ -472,6 +472,7 @@ zcl_msAttr_t g_zcl_msAttrs = {
     .time_reload = DEFAULT_TIME_RELOAD,
     .protect_control = DEFAULT_PROTECT_CONTROL,
     .auto_restart = DEFAULT_AUTORESTART,
+    .power_cut_detect = DEFAULT_POWER_CUT_DETECT,
 };
 
 const zclAttrInfo_t ms_attrTbl[] = {
@@ -495,6 +496,7 @@ const zclAttrInfo_t ms_attrTbl[] = {
     {ZCL_ATTRID_CUSTOM_TIME_RELOAD,         ZCL_UINT16,   RW,   (uint8_t*)&g_zcl_msAttrs.time_reload        },
     {ZCL_ATTRID_CUSTOM_PROTECT_CONTROL,     ZCL_BOOLEAN,  RW,   (uint8_t*)&g_zcl_msAttrs.protect_control    },
     {ZCL_ATTRID_CUSTOM_AUTORESTART,         ZCL_BOOLEAN,  RW,   (uint8_t*)&g_zcl_msAttrs.auto_restart       },
+    {ZCL_ATTRID_CUSTOM_POWER_CUT_DETECT,    ZCL_BOOLEAN,  RW,   (uint8_t*)&g_zcl_msAttrs.power_cut_detect   },
 
     { ZCL_ATTRID_GLOBAL_CLUSTER_REVISION,   ZCL_UINT16,   R,    (uint8_t*)&zcl_attr_global_clusterRevision  },
 };

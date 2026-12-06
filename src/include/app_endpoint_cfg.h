@@ -116,6 +116,7 @@ typedef struct {
     uint16_t time_reload;
     uint8_t  protect_control;
     uint8_t  auto_restart;
+    uint8_t  power_cut_detect;
 } zcl_msAttr_t;
 
 extern uint8_t APP_CB_CLUSTER_NUM1;

@@ -102,6 +102,7 @@ void user_app_init(void)
 
 	start_message();
 	relay_settings_restore();
+	power_cut_detect_restore();
 	energy_restore();
 
 	/* Register ZCL specific cluster information */
@@ -127,7 +128,7 @@ void user_app_init(void)
 
     app_uart_init();
 
-    TL_ZB_TIMER_SCHEDULE(app_monitoringCb, NULL, TIMEOUT_1SEC);
+    TL_ZB_TIMER_SCHEDULE(app_monitoringCb, NULL, MONITORING_IDLE_TICK_MS);
     TL_ZB_TIMER_SCHEDULE(energy_timerCb, NULL, TIMEOUT_1MIN);
 
     if (zb_getLocalShortAddr() >= 0xFFF8) {

@@ -20,6 +20,10 @@
 #define DEFAULT_PROTECT_CONTROL PROTECT_CONTROL_OFF // 0 - off, 1 - on
 #define DEFAULT_AUTORESTART     AUTORESTART_OFF     // 0 - off, 1 - on
 
+#define POWER_CUT_DETECT_OFF        0x00
+#define POWER_CUT_DETECT_ON         0x01
+#define DEFAULT_POWER_CUT_DETECT    POWER_CUT_DETECT_OFF
+
 typedef struct __attribute__((packed)) {
     uint8_t  status_onoff[AMT_RELAY];
     uint8_t  startUpOnOff[AMT_RELAY];
@@ -49,6 +53,7 @@ typedef struct {
 
 extern relay_settings_t relay_settings;
 extern dev_relay_t      dev_relay;
+extern uint8_t          power_cut_detect;
 
 bool get_relay_status(uint8_t i);
 void set_relay_status(uint8_t i, uint8_t status);
@@ -58,5 +63,9 @@ nv_sts_t relay_settings_restore();
 void relay_settints_default();
 
 void dev_relay_init();
+nv_sts_t power_cut_detect_save();
+void power_cut_detect_restore();
+void relay_mains_cut(uint8_t i);
+void relay_mains_restored(uint8_t i);
 
 #endif /* SRC_INCLUDE_APP_RELAY_H_ */
