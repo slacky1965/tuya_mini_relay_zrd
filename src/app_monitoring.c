@@ -489,6 +489,15 @@ void monitoring_handler() {
                 freq = (uint16_t)((float)(1000000.0/pkt->freq*100.0));
                 new_energy = (uint32_t)((float)(pkt->cf_cnt/BL0942_ENERGY_REF*100.0));
 
+                /* With the relay open the load is disconnected: the current and
+                 * power read are only the meter offset (or the module's own
+                 * supply), so report 0 and do not count energy. */
+                if (!get_relay_status(i)) {
+                    current = 0;
+                    power = 0;
+                    old_energy = new_energy;
+                }
+
 #if UART_PRINTF_MODE && DEBUG_MONITORING
                 printf("current_adc: %d,%s current: %d\r\n", pkt->i_rms, pkt->i_rms > 9?"\t":"\t\t", current);
                 printf("voltage_adc: %d,%s voltage: %d\r\n", pkt->v_rms, pkt->v_rms > 9?"\t":"\t\t", voltage);
