@@ -13,6 +13,7 @@ const attrRelayPowerMax = 0xf003;
 const attrRelayTimeReload = 0xf004;
 const attrRelayProtectCtrl = 0xf005;
 const attrRelayAutoRestart = 0xf006;
+const attrRelayPowerCutDetect = 0xf007;
 
 function localActionExtend(args = {}) {
     const { localAction = ["hold", "single", "double", "triple", "quadruple", "quintuple", "release"], 
@@ -151,6 +152,14 @@ export default {
             cluster: "haElectricalMeasurement",
             attribute: {ID: attrRelayAutoRestart, type: 0x10},
             description: "Automatic restart enable/disable for voltage only",
+        }),
+        m.binary({
+            name: "power_cut_detection",
+            valueOn: ["ON", 1],
+            valueOff: ["OFF", 0],
+            cluster: "haElectricalMeasurement",
+            attribute: {ID: attrRelayPowerCutDetect, type: 0x10},
+            description: "Apply Power-on behavior also on short power cuts (>= ~150 ms) that do not reboot the relay, e.g. a wall switch or push button upstream",
         }),
         m.numeric({
             name: "voltage_min",

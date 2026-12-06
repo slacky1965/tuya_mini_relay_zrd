@@ -283,6 +283,13 @@ static void app_zclWriteReqCmd(uint8_t epId, uint16_t clusterId, zclWriteCmd_t *
                     relay_settings.auto_restart = restart;
                     save = true;
                 }
+            } else if (attr[i].attrID == ZCL_ATTRID_CUSTOM_POWER_CUT_DETECT) {
+                uint8_t detect = attr[i].attrData[0];
+                if (detect == POWER_CUT_DETECT_OFF || detect == POWER_CUT_DETECT_ON) {
+                    power_cut_detect = detect;
+                    power_cut_detect_save();
+                }
+                g_zcl_msAttrs.power_cut_detect = power_cut_detect;
             }
         }
     }
