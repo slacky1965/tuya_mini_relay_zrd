@@ -38,6 +38,79 @@ static void check_first_start(uint8_t i) {
 
 
 
+/*
+ * Short power cut detection setting. Stored in its own NV item so that the
+ * relay_settings_t layout (and the settings of existing installs) is unchanged.
+ */
+#define NV_ITEM_APP_POWER_CUT_CFG   (NV_ITEM_APP_USER_CFG + 1)
+
+uint8_t power_cut_detect = DEFAULT_POWER_CUT_DETECT;
+
+nv_sts_t power_cut_detect_save() {
+#if NV_ENABLE
+    return nv_flashWriteNew(1, NV_MODULE_APP, NV_ITEM_APP_POWER_CUT_CFG, sizeof(power_cut_detect), &power_cut_detect);
+#else
+    return NV_ENABLE_PROTECT_ERROR;
+#endif
+}
+
+void power_cut_detect_restore() {
+
+    uint8_t value = DEFAULT_POWER_CUT_DETECT;
+
+#if NV_ENABLE
+    if (nv_flashReadNew(1, NV_MODULE_APP, NV_ITEM_APP_POWER_CUT_CFG, sizeof(value), &value) != NV_SUCC ||
+            (value != POWER_CUT_DETECT_OFF && value != POWER_CUT_DETECT_ON)) {
+        value = DEFAULT_POWER_CUT_DETECT;
+    }
+#endif
+
+    power_cut_detect = value;
+    g_zcl_msAttrs.power_cut_detect = value;
+}
+
+/*
+ * Short mains cut handling: Power-on behavior (StartUpOnOff) is applied as soon
+ * as the cut is detected, while the load is unpowered, so nothing is visible
+ * when mains comes back. The new state is kept in RAM only during the cut and
+ * committed to NV when mains is back: if the module reboots during the cut
+ * instead, NV still holds the old state and the normal startup path applies
+ * Power-on behavior exactly once.
+ */
+void relay_mains_cut(uint8_t i) {
+
+    uint8_t target;
+
+    switch(relay_settings.startUpOnOff[i]) {
+        case ZCL_START_UP_ONOFF_SET_ONOFF_TO_PREVIOUS:
+            return;
+        case ZCL_START_UP_ONOFF_SET_ONOFF_TOGGLE:
+            target = !relay_settings.status_onoff[i];
+            break;
+        case ZCL_START_UP_ONOFF_SET_ONOFF_TO_ON:
+            target = ZCL_ONOFF_STATUS_ON;
+            break;
+        case ZCL_START_UP_ONOFF_SET_ONOFF_TO_OFF:
+        default:
+            target = ZCL_ONOFF_STATUS_OFF;
+            break;
+    }
+
+    zcl_onOffAttr_t *pOnOff = zcl_onOffAttrsGet();
+    pOnOff += i;
+    pOnOff->onOff = relay_settings.status_onoff[i] = target;
+    set_relay_status(i, target ? RELAY_ON : RELAY_OFF);
+}
+
+void relay_mains_restored(uint8_t i) {
+
+    uint8_t mode = relay_settings.startUpOnOff[i];
+
+    if (mode != ZCL_START_UP_ONOFF_SET_ONOFF_TO_OFF && mode != ZCL_START_UP_ONOFF_SET_ONOFF_TO_ON) {
+        relay_settings_save();
+    }
+}
+
 bool get_relay_status(uint8_t i) {
     return drv_gpio_read(dev_relay.unit_relay[i].rl)?true:false;
 }
@@ -184,6 +257,10 @@ void relay_settints_default() {
     relay_settings.auto_restart = DEFAULT_AUTORESTART;
 
     relay_settings_save();
+
+    power_cut_detect = DEFAULT_POWER_CUT_DETECT;
+    g_zcl_msAttrs.power_cut_detect = power_cut_detect;
+    power_cut_detect_save();
 
     g_zcl_onOffAttrs[0].onOff = relay_settings.status_onoff[0];
 //    g_zcl_onOffAttrs[1].onOff = relay_settings.status_onoff[1];

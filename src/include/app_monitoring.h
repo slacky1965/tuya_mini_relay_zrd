@@ -30,6 +30,9 @@ typedef struct __attribute__((packed)) {
     uint8_t     crc;
 } energy_cons_t;
 
+#define MONITORING_TICK_MS       1    /* BL0942 polling tick, power cut detection on  */
+#define MONITORING_IDLE_TICK_MS  100  /* BL0942 polling tick, power cut detection off */
+
 int32_t app_monitoringCb(void *arg);
 int32_t energy_timerCb(void *args);
 void monitoring_handler();
